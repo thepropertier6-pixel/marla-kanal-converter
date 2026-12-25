@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marla and Kanal Converter for Pakistan (225, 250 and 272.25 sq ft)</title>
+<meta name="description" content="Convert marla, kanal, square feet, square yards and square metres. Choose the marla size your housing society uses: 225, 250 or 272.25 sq ft.">
+<style>
+:root{--bg:#faf8f3;--card:#fff;--ink:#1c1a16;--soft:#625c50;--line:#ddd6c7;--accent:#8a5a00;--tint:#fff3d6}
+@media (prefers-color-scheme:dark){:root{--bg:#161410;--card:#211e18;--ink:#f3eee3;--soft:#b8af9d;--line:#3b362c;--accent:#f6c453;--tint:#33290f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,footer{max-width:760px;margin:0 auto;padding:0 20px}
+main{padding-top:40px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;margin:0 0 12px}
+h2{font-size:1.3rem;margin:40px 0 8px}
+.lead{color:var(--soft);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.field{flex:1 1 180px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,select{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px}
+.results{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.result{flex:1 1 125px;background:var(--tint);border-radius:8px;padding:12px}
+.result strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.result span{color:var(--soft);font-size:.9rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+a{color:var(--accent)}
+footer{color:var(--soft);font-size:.95rem;padding-top:32px;padding-bottom:48px}
+</style>
+</head>
+<body>
+<main>
+<h1>Marla and kanal converter</h1>
+<p class="lead">A marla is not the same size everywhere in Pakistan. Choose the size your society or seller uses, then type the area.</p>
+
+<section class="card" aria-label="Converter">
+  <div class="row">
+    <div class="field"><label for="amount">Area</label><input id="amount" type="number" min="0" step="any" value="5" inputmode="decimal"></div>
+    <div class="field"><label for="unit">Unit</label>
+      <select id="unit">
+        <option value="marla">Marla</option><option value="kanal">Kanal</option><option value="sqft">Square feet</option><option value="sqyd">Square yards (gaz)</option><option value="sqm">Square metres</option>
+      </select></div>
+    <div class="field"><label for="size">1 marla equals</label>
+      <select id="size"><option value="225">225 sq ft</option><option value="250">250 sq ft</option><option value="272.25">272.25 sq ft</option></select></div>
+  </div>
+  <div class="results" id="results" aria-live="polite"></div>
+</section>
+
+<h2>Same plot name, different size</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Plot</th><th scope="col">225 sq ft marla</th><th scope="col">250 sq ft marla</th><th scope="col">272.25 sq ft marla</th></tr></thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+<h2>Why it matters</h2>
+<p>A 10 marla plot is 2,250 sq ft with a 225 sq ft marla and 2,722.5 sq ft with a 272.25 sq ft marla. That is a difference of 472.5 sq ft for a plot with the same name. When you compare prices, compare the price per square foot.</p>
+
+<h2>Before you agree a price</h2>
+<ul>
+<li>Ask which marla size the seller or society uses.</li>
+<li>Ask for the plot length and width in feet, and multiply them yourself.</li>
+<li>Check that the area on the papers matches the area you were told.</li>
+</ul>
+
+<h2>How it is calculated</h2>
+<p>1 kanal is 20 marla. 1 square yard is 9 square feet. 1 square foot is 0.09290304 square metres. Results are rounded to two decimal places. Use them as a guide, and rely on the official measurement for any sale.</p>
+</main>
+<footer>
+<p>Made by <a href="https://thepropertier.com/">The Propertier</a>, a property marketplace and services platform in Pakistan. This page does not collect any data.</p>
+</footer>
+<script>
+const SQM = 0.09290304;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 2});
+function convert(amount, unit, size) {
+  const toSqft = {marla: size, kanal: size * 20, sqft: 1, sqyd: 9, sqm: 1 / SQM};
+  const sqft = amount * toSqft[unit];
+  return {'Marla': sqft / size, 'Kanal': sqft / (size * 20), 'Square feet': sqft, 'Square yards': sqft / 9, 'Square metres': sqft * SQM};
+}
+function update() {
+  const amount = parseFloat($('amount').value);
+  if (!(amount >= 0)) { $('results').textContent = 'Type an area of 0 or more.'; return; }
+  const r = convert(amount, $('unit').value, parseFloat($('size').value));
+  $('results').innerHTML = Object.entries(r).map(([k, v]) => `<div class="result"><strong>${fmt(v)}</strong><span>${k}</span></div>`).join('');
+}
+$('table').innerHTML = [3, 5, 7, 10, 20, 40].map(m => {
+  const name = m >= 20 ? `${m / 20} kanal` : `${m} marla`;
+  return `<tr><td>${name}</td>${[225, 250, 272.25].map(s => `<td>${fmt(m * s)} sq ft</td>`).join('')}</tr>`;
+}).join('');
+['amount', 'unit', 'size'].forEach(id => $(id).addEventListener('input', update));
+update();
+</script>
+</body>
+</html>
